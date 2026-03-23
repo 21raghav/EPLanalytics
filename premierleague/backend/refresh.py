@@ -21,6 +21,7 @@ def refresh_data():
     try:
         print("[refresh] Scraping all seasons...")
         matches = scrape_all_seasons()
+        DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
         matches.to_csv(DATA_PATH)
         print(f"[refresh] Saved {len(matches)} rows to {DATA_PATH}")
 

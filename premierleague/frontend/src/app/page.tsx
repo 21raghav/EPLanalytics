@@ -1,0 +1,284 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  fetchAPI,
+  type Standing,
+  type PredictResult,
+  type H2HResponse,
+  type ScorePredictResponse,
+} from "@/lib/api";
+import FormStreak from "@/components/charts/FormStreak";
+import ConfidenceGauge from "@/components/charts/ConfidenceGauge";
+
+const SEASONS = ["2025-26", "2024-25", "2023-24", "2022-23", "2021-22", "2020-21", "2019-20"];
+
+export default function Dashboard() {
+  const [standings, setStandings] = useState<Standing[]>([]);
+  const [season, setSeason] = useState("2025-26");
+  const [teams, setTeams] = useState<string[]>([]);
+  const [homeTeam, setHomeTeam] = useState("");
+  const [awayTeam, setAwayTeam] = useState("");
+  const [prediction, setPrediction] = useState<PredictResult | null>(null);
+  const [h2h, setH2h] = useState<H2HResponse | null>(null);
+  const [scorePred, setScorePred] = useState<ScorePredictResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [predicting, setPredicting] = useState(false);
+
+  useEffect(() => {
+    fetchAPI<{ teams: string[] }>("/teams").then((d) => {
+      setTeams(d.teams);
+      if (d.teams.length >= 2) {
+        setHomeTeam(d.teams[0]);
+        setAwayTeam(d.teams[1]);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchAPI<{ standings: Standing[] }>("/standings_with_form", { season }).then((d) => {
+      setStandings(d.standings);
+      setLoading(false);
+    });
+  }, [season]);
+
+  async function handlePredict() {
+    if (!homeTeam || !awayTeam || homeTeam === awayTeam) return;
+    setPredicting(true);
+    const [res, h2hRes, scoreRes] = await Promise.all([
+      fetchAPI<PredictResult>("/predict", { home_team: homeTeam, away_team: awayTeam }),
+      fetchAPI<H2HResponse>("/head2head", { team1: homeTeam, team2: awayTeam, limit: "5" }),
+      fetchAPI<ScorePredictResponse>("/predict_score", { home_team: homeTeam, away_team: awayTeam }),
+    ]);
+    setPrediction(res);
+    setH2h(h2hRes);
+    setScorePred(scoreRes);
+    setPredicting(false);
+  }
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold mb-2">Premier League Dashboard</h1>
+        <p className="text-[var(--text-secondary)]">
+          Live standings, stats, and ML-powered match predictions
+        </p>
+      </div>
+
+      {/* Match Predictor */}
+      <div className="bg-[var(--bg-card)] rounded-xl p-6 border border-[var(--border)]">
+        <h2 className="text-xl font-semibold mb-4">Match Predictor</h2>
+        <div className="flex flex-wrap items-end gap-4">
+          <div>
+            <label className="block text-sm text-[var(--text-secondary)] mb-1">Home Team</label>
+            <select
+              value={homeTeam}
+              onChange={(e) => setHomeTeam(e.target.value)}
+              className="bg-[var(--bg-primary)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm"
+            >
+              {teams.map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+          <span className="text-[var(--text-secondary)] font-bold pb-2">vs</span>
+          <div>
+            <label className="block text-sm text-[var(--text-secondary)] mb-1">Away Team</label>
+            <select
+              value={awayTeam}
+              onChange={(e) => setAwayTeam(e.target.value)}
+              className="bg-[var(--bg-primary)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm"
+            >
+              {teams.map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+          <button
+            onClick={handlePredict}
+            disabled={predicting || homeTeam === awayTeam}
+            className="bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            {predicting ? "Predicting..." : "Predict"}
+          </button>
+        </div>
+
+        {prediction && (
+          <div className="mt-6 space-y-6">
+            {/* Confidence Gauge */}
+            <ConfidenceGauge
+              homeWin={prediction.home_win}
+              draw={prediction.draw}
+              awayWin={prediction.away_win}
+              homeTeam={prediction.home_team}
+              awayTeam={prediction.away_team}
+            />
+
+            {/* Form Cards */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-[var(--bg-primary)] rounded-lg p-4">
+                <div className="text-sm text-[var(--text-secondary)] mb-2">{prediction.home_team} (Home)</div>
+                {prediction.home_form.avg_xg !== null && (
+                  <div className="space-y-1 text-sm">
+                    <div>Avg GF: <span className="text-[var(--green)] font-medium">{prediction.home_form.avg_gf}</span></div>
+                    <div>Avg GA: <span className="text-[var(--red)] font-medium">{prediction.home_form.avg_ga}</span></div>
+                    <div>Avg xG: <span className="text-[var(--accent)] font-medium">{prediction.home_form.avg_xg}</span></div>
+                  </div>
+                )}
+              </div>
+              <div className="bg-[var(--bg-primary)] rounded-lg p-4">
+                <div className="text-sm text-[var(--text-secondary)] mb-2">{prediction.away_team} (Away)</div>
+                {prediction.away_form.avg_xg !== null && (
+                  <div className="space-y-1 text-sm">
+                    <div>Avg GF: <span className="text-[var(--green)] font-medium">{prediction.away_form.avg_gf}</span></div>
+                    <div>Avg GA: <span className="text-[var(--red)] font-medium">{prediction.away_form.avg_ga}</span></div>
+                    <div>Avg xG: <span className="text-[var(--accent)] font-medium">{prediction.away_form.avg_xg}</span></div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Poisson Score Predictions */}
+            {scorePred && (
+              <div className="bg-[var(--bg-primary)] rounded-lg p-4">
+                <h3 className="text-sm font-semibold mb-3 text-[var(--text-secondary)]">Predicted Scorelines (Poisson)</h3>
+                <div className="flex gap-2 mb-3">
+                  <span className="text-xs text-[var(--text-secondary)]">Expected Goals:</span>
+                  <span className="text-xs font-medium text-[var(--green)]">{scorePred.home_team} {scorePred.home_expected_goals}</span>
+                  <span className="text-xs text-[var(--text-secondary)]">-</span>
+                  <span className="text-xs font-medium text-[var(--red)]">{scorePred.away_expected_goals} {scorePred.away_team}</span>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {scorePred.top_scorelines.map((s, i) => (
+                    <div key={i} className="bg-[var(--bg-secondary)] rounded p-2 text-center">
+                      <div className="font-mono font-bold text-sm">{s.home_goals}-{s.away_goals}</div>
+                      <div className="text-xs text-[var(--text-secondary)]">{(s.probability * 100).toFixed(1)}%</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Head-to-Head */}
+            {h2h && h2h.total_matches > 0 && (
+              <div className="bg-[var(--bg-primary)] rounded-lg p-4">
+                <h3 className="text-sm font-semibold mb-3 text-[var(--text-secondary)]">
+                  Head-to-Head ({h2h.team} perspective, last {h2h.total_matches})
+                </h3>
+                <div className="flex gap-6 mb-3 text-sm">
+                  <div>
+                    <span className="text-[var(--green)] font-bold text-lg">{h2h.wins}</span>
+                    <span className="text-[var(--text-secondary)] ml-1">W</span>
+                  </div>
+                  <div>
+                    <span className="text-[var(--yellow)] font-bold text-lg">{h2h.draws}</span>
+                    <span className="text-[var(--text-secondary)] ml-1">D</span>
+                  </div>
+                  <div>
+                    <span className="text-[var(--red)] font-bold text-lg">{h2h.losses}</span>
+                    <span className="text-[var(--text-secondary)] ml-1">L</span>
+                  </div>
+                  <div className="text-[var(--text-secondary)]">
+                    Avg: {h2h.avg_goals_scored} - {h2h.avg_goals_conceded}
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  {h2h.matches.map((m, i) => (
+                    <div key={i} className="flex items-center gap-3 text-xs">
+                      <span className="text-[var(--text-secondary)] w-20">{m.date}</span>
+                      <span className={`w-4 h-4 rounded-sm flex items-center justify-center text-[10px] font-bold text-white ${
+                        m.result === "W" ? "bg-[var(--green)]" : m.result === "D" ? "bg-[var(--yellow)]" : "bg-[var(--red)]"
+                      }`}>{m.result}</span>
+                      <span className="font-mono">{m.gf}-{m.ga}</span>
+                      <span className="text-[var(--text-secondary)]">({m.venue})</span>
+                      <span className="text-[var(--text-secondary)]">{m.season}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Standings Table */}
+      <div className="bg-[var(--bg-card)] rounded-xl p-6 border border-[var(--border)]">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-semibold">Standings</h2>
+          <select
+            value={season}
+            onChange={(e) => setSeason(e.target.value)}
+            className="bg-[var(--bg-primary)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm"
+          >
+            {SEASONS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+
+        {loading ? (
+          <div className="text-center py-8 text-[var(--text-secondary)]">
+            <div className="space-y-3">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="h-8 bg-[var(--bg-primary)] rounded animate-pulse" />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-[var(--border)] text-[var(--text-secondary)]">
+                  <th className="text-left py-2 px-2">#</th>
+                  <th className="text-left py-2 px-2">Team</th>
+                  <th className="text-left py-2 px-2">Form</th>
+                  <th className="text-center py-2 px-2">P</th>
+                  <th className="text-center py-2 px-2">W</th>
+                  <th className="text-center py-2 px-2">D</th>
+                  <th className="text-center py-2 px-2">L</th>
+                  <th className="text-center py-2 px-2">GF</th>
+                  <th className="text-center py-2 px-2">GA</th>
+                  <th className="text-center py-2 px-2">GD</th>
+                  <th className="text-center py-2 px-2">xG</th>
+                  <th className="text-center py-2 px-2 font-bold">Pts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {standings.map((team) => (
+                  <tr
+                    key={team.team}
+                    className="border-b border-[var(--border)]/50 hover:bg-[var(--bg-primary)]/50 transition-colors"
+                  >
+                    <td className="py-2 px-2 text-[var(--text-secondary)]">{team.position}</td>
+                    <td className="py-2 px-2 font-medium">
+                      <Link
+                        href={`/teams/${encodeURIComponent(team.team)}`}
+                        className="hover:text-[var(--accent)] transition-colors"
+                      >
+                        {team.team}
+                      </Link>
+                    </td>
+                    <td className="py-2 px-2">
+                      {team.form && <FormStreak form={team.form} />}
+                    </td>
+                    <td className="text-center py-2 px-2">{team.played}</td>
+                    <td className="text-center py-2 px-2 text-[var(--green)]">{team.wins}</td>
+                    <td className="text-center py-2 px-2 text-[var(--yellow)]">{team.draws}</td>
+                    <td className="text-center py-2 px-2 text-[var(--red)]">{team.losses}</td>
+                    <td className="text-center py-2 px-2">{team.gf}</td>
+                    <td className="text-center py-2 px-2">{team.ga}</td>
+                    <td className="text-center py-2 px-2">{team.gd > 0 ? `+${team.gd}` : team.gd}</td>
+                    <td className="text-center py-2 px-2 text-[var(--text-secondary)]">{team.xg}</td>
+                    <td className="text-center py-2 px-2 font-bold text-[var(--accent)]">{team.points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

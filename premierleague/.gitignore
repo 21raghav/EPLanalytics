@@ -1,0 +1,28 @@
+# Environment secrets — NEVER commit these
+.env
+.env.local
+.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Scraped data (regenerated at startup)
+data/
+
+# Next.js
+frontend/.next/
+frontend/node_modules/
+frontend/.env.local
+frontend/.env.production
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+*.swp

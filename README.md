@@ -52,21 +52,6 @@ Data is scraped from the FPL GitHub repo on startup and automatically refreshed 
 
 ---
 
-## Local setup
-
-**Backend**
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn backend.main:app --reload
-```
-
-**Frontend**
-```bash
-cd frontend
-npm install
-npm run dev
-```
+it takes some time for website to load so please be patient.
 
 Copy `.env.example` to `.env` and set `CORS_ORIGINS` and `ALLOWED_HOSTS` as needed.

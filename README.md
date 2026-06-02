@@ -48,7 +48,7 @@ A Poisson model uses each team's attack and defense strength relative to league 
 
 ## Data pipeline
 
-Data is scraped from the FPL GitHub repo on startup (or from a cached `data/matches.csv`) and automatically refreshed every 2 hours in a background thread. The pipeline covers 7 seasons: 2019-20 through 2025-26.
+Data is scraped from the FPL GitHub repo on startup and automatically refreshed every 2 hours in a background thread. The pipeline covers 7 seasons: 2019-20 through 2025-26.
 
 ---
 

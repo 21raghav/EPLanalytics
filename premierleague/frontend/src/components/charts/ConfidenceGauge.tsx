@@ -27,7 +27,7 @@ export default function ConfidenceGauge({ homeWin, draw, awayWin, homeTeam, away
 
   return (
     <div className="w-full">
-      <div className="h-52">
+      <div className="h-44">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -36,8 +36,6 @@ export default function ConfidenceGauge({ homeWin, draw, awayWin, homeTeam, away
               outerRadius={85}
               paddingAngle={3}
               dataKey="value"
-              label={({ name, value }) => `${name}: ${value}%`}
-              labelLine={true}
             >
               {data.map((_, i) => (
                 <Cell key={i} fill={COLORS[i]} />

@@ -27,4 +27,6 @@ frontend/.env.production
 .vscode/
 *.swp
 server/node_modules/
+node_modules/
 mongo
+*.ipynb

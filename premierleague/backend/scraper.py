@@ -1,11 +1,9 @@
-"""FPL GitHub data scraping — ported from notebooks/scraping.ipynb."""
-
 from io import StringIO
 
 import pandas as pd
 import requests as http_requests
 
-from .config import FPL_BASE, PLAYER_SEASON, SEASONS
+from .config import FPL_BASE, SEASONS
 
 
 def _fetch_csv(url: str) -> pd.DataFrame:
@@ -109,62 +107,3 @@ def scrape_all_seasons() -> pd.DataFrame:
     return matches
 
 
-def load_player_data():
-    """Load player-level data from GitHub FPL repo."""
-    from . import state
-
-    url = f"{FPL_BASE}/{PLAYER_SEASON}/gws/merged_gw.csv"
-    resp = http_requests.get(url, timeout=30)
-    if resp.status_code != 200:
-        print(f"Warning: Could not fetch player data: {resp.status_code}")
-        return
-
-    df = pd.read_csv(StringIO(resp.text))
-
-    num_cols = [
-        "minutes", "goals_scored", "assists", "clean_sheets", "goals_conceded",
-        "saves", "penalties_saved", "penalties_missed", "yellow_cards", "red_cards",
-        "bonus", "bps", "influence", "creativity", "threat", "ict_index",
-        "expected_goals", "expected_assists", "expected_goal_involvements",
-        "expected_goals_conceded", "total_points", "starts",
-        "clearances_blocks_interceptions", "defensive_contribution",
-        "recoveries", "tackles",
-    ]
-    for col in num_cols:
-        if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
-
-    state.players_df = df
-    print(f"Loaded {len(df)} player-gameweek rows, {df['name'].nunique()} unique players")
-
-
-def load_upcoming_fixtures():
-    """Load unplayed fixtures from the current season."""
-    from . import state
-
-    try:
-        fixtures = _fetch_csv(f"{FPL_BASE}/{PLAYER_SEASON}/fixtures.csv")
-        teams = _fetch_csv(f"{FPL_BASE}/{PLAYER_SEASON}/teams.csv")
-        team_map = dict(zip(teams["id"], teams["name"]))
-
-        upcoming = fixtures[
-            fixtures["team_h_score"].isna()
-            & fixtures["kickoff_time"].notna()
-        ].copy()
-        upcoming = upcoming.sort_values("kickoff_time")
-
-        result = []
-        for _, row in upcoming.iterrows():
-            kickoff = pd.to_datetime(row["kickoff_time"])
-            result.append({
-                "date": kickoff.strftime("%Y-%m-%d"),
-                "time": kickoff.strftime("%H:%M"),
-                "home_team": team_map.get(row["team_h"], f"Team {row['team_h']}"),
-                "away_team": team_map.get(row["team_a"], f"Team {row['team_a']}"),
-                "event": int(row["event"]) if pd.notna(row["event"]) else None,
-            })
-
-        state.upcoming_fixtures = result
-        print(f"Loaded {len(result)} upcoming fixtures")
-    except Exception as e:
-        print(f"Warning: Could not load upcoming fixtures: {e}")

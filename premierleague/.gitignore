@@ -26,3 +26,5 @@ frontend/.env.production
 # Editor
 .vscode/
 *.swp
+server/node_modules/
+mongo

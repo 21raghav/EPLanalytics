@@ -16,7 +16,6 @@ const links = [
 interface RefreshState {
   last_refresh: string | null;
   last_match_count: number;
-  last_player_count: number;
   is_refreshing: boolean;
   last_error: string | null;
   next_scheduled: string | null;
@@ -123,10 +122,6 @@ export default function Navbar() {
                 <div className="flex justify-between">
                   <span className="text-[var(--text-secondary)]">Match rows</span>
                   <span>{status.last_match_count.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">Player rows</span>
-                  <span>{status.last_player_count.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[var(--text-secondary)]">Next auto-refresh</span>

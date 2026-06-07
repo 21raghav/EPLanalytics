@@ -7,11 +7,10 @@ from datetime import datetime, timezone
 from . import state
 from .config import DATA_PATH, REFRESH_INTERVAL
 from .model import load_and_prepare_data, train_model
-from .scraper import scrape_all_seasons, load_player_data, load_upcoming_fixtures
+from .scraper import scrape_all_seasons
 
 
 def refresh_data():
-    """Re-scrape all data, save CSV, retrain model, reload players."""
     with state.refresh_lock:
         if state.refresh_state["is_refreshing"]:
             return
@@ -23,22 +22,15 @@ def refresh_data():
         matches = scrape_all_seasons()
         DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
         matches.to_csv(DATA_PATH)
-        print(f"[refresh] Saved {len(matches)} rows to {DATA_PATH}")
 
         prepared = load_and_prepare_data()
         train_model(prepared)
-        print("[refresh] Model retrained")
-
-        load_player_data()
-        load_upcoming_fixtures()
-        print("[refresh] Player data reloaded")
+        print(f"[refresh] Done — {len(matches)} rows, model retrained ✓")
 
         with state.refresh_lock:
             state.refresh_state["last_refresh"] = datetime.now(timezone.utc).isoformat()
             state.refresh_state["last_match_count"] = len(matches)
-            state.refresh_state["last_player_count"] = len(state.players_df) if state.players_df is not None else 0
             state.refresh_state["is_refreshing"] = False
-        print("[refresh] Done ✓")
 
     except Exception as e:
         with state.refresh_lock:

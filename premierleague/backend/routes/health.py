@@ -22,7 +22,6 @@ def health(request: Request):
         "model_loaded": state.model is not None,
         "last_refresh": state.refresh_state["last_refresh"],
         "match_count": state.refresh_state["last_match_count"],
-        "player_count": state.refresh_state["last_player_count"],
     }
 
 

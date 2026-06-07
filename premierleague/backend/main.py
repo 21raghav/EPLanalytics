@@ -14,7 +14,6 @@ from . import state
 from .config import DATA_PATH, REFRESH_INTERVAL
 from .model import load_and_prepare_data, train_model
 from .refresh import refresh_data, auto_refresh_loop
-from .scraper import load_player_data, load_upcoming_fixtures
 from .routes import all_routers
 
 limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
@@ -33,12 +32,9 @@ async def lifespan(_app: FastAPI):
     else:
         matches = load_and_prepare_data()
         train_model(matches)
-        load_player_data()
-        load_upcoming_fixtures()
         with state.refresh_lock:
             state.refresh_state["last_refresh"] = datetime.now(timezone.utc).isoformat()
             state.refresh_state["last_match_count"] = len(matches)
-            state.refresh_state["last_player_count"] = len(state.players_df) if state.players_df is not None else 0
 
     t = threading.Thread(target=auto_refresh_loop, daemon=True)
     t.start()

@@ -12,10 +12,14 @@ export default function PredictionsPage() {
 
   useEffect(() => {
     setLoading(true);
-    fetchAPI<PredictionResponse>("/predictions", { season }).then((d) => {
-      setData(d);
-      setLoading(false);
-    });
+    (async () => {
+      try {
+        const d = await fetchAPI<PredictionResponse>("/predictions", { season });
+        setData(d);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [season]);
 
   return (
@@ -42,6 +46,11 @@ export default function PredictionsPage() {
         <div className="text-center py-12 text-[var(--text-secondary)]">Loading predictions...</div>
       ) : data ? (
         <>
+          {season <= "2023-24" && (
+            <div className="text-xs bg-[var(--yellow)]/10 text-[var(--yellow)] border border-[var(--yellow)]/30 px-4 py-2.5 rounded-lg">
+              ⚠ {season} was part of the model&apos;s training data — accuracy figures are inflated and do not reflect real predictive performance.
+            </div>
+          )}
           {/* Stats Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <StatCard label="Total Predictions" value={data.total} />

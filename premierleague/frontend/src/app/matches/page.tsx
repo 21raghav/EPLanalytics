@@ -13,17 +13,26 @@ export default function MatchesPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchAPI<{ teams: string[] }>("/teams").then((d) => setTeams(d.teams));
+    (async () => {
+      try {
+        const d = await fetchAPI<{ teams: string[] }>("/teams");
+        setTeams(d.teams);
+      } catch {}
+    })();
   }, []);
 
   useEffect(() => {
     setLoading(true);
-    const params: Record<string, string> = { season, limit: "200" };
-    if (selectedTeam) params.team = selectedTeam;
-    fetchAPI<{ matches: Match[] }>("/matches", params).then((d) => {
-      setMatches(d.matches);
-      setLoading(false);
-    });
+    (async () => {
+      try {
+        const params: Record<string, string> = { season, limit: "200" };
+        if (selectedTeam) params.team = selectedTeam;
+        const d = await fetchAPI<{ matches: Match[] }>("/matches", params);
+        setMatches(d.matches);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [selectedTeam, season]);
 
   return (

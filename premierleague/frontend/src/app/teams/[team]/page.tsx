@@ -31,25 +31,32 @@ export default function TeamDetailPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchAPI<{ teams: string[] }>("/teams").then((d) => {
-      setTeams(d.teams.filter((t) => t !== teamName));
-    });
+    (async () => {
+      try {
+        const d = await fetchAPI<{ teams: string[] }>("/teams");
+        setTeams(d.teams.filter((t) => t !== teamName));
+      } catch {}
+    })();
   }, [teamName]);
 
   useEffect(() => {
     setLoading(true);
-    Promise.all([
-      fetchAPI<TeamStats>(`/team/${encodeURIComponent(teamName)}/stats`, { season }),
-      fetchAPI<XGTrendResponse>(`/team/${encodeURIComponent(teamName)}/xg_trend`, { season }),
-      fetchAPI<SeasonPointsResponse>(`/team/${encodeURIComponent(teamName)}/season_points`, {
-        seasons: `${season},${compSeason}`,
-      }),
-    ]).then(([s, xg, pts]) => {
-      setStats(s);
-      setXgTrend(xg);
-      setSeasonPoints(pts);
-      setLoading(false);
-    });
+    (async () => {
+      try {
+        const [s, xg, pts] = await Promise.all([
+          fetchAPI<TeamStats>(`/team/${encodeURIComponent(teamName)}/stats`, { season }),
+          fetchAPI<XGTrendResponse>(`/team/${encodeURIComponent(teamName)}/xg_trend`, { season }),
+          fetchAPI<SeasonPointsResponse>(`/team/${encodeURIComponent(teamName)}/season_points`, {
+            seasons: `${season},${compSeason}`,
+          }),
+        ]);
+        setStats(s);
+        setXgTrend(xg);
+        setSeasonPoints(pts);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [teamName, season, compSeason]);
 
   async function loadH2H() {

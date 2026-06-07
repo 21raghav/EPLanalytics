@@ -27,35 +27,47 @@ export default function Dashboard() {
   const [predicting, setPredicting] = useState(false);
 
   useEffect(() => {
-    fetchAPI<{ teams: string[] }>("/teams").then((d) => {
-      setTeams(d.teams);
-      if (d.teams.length >= 2) {
-        setHomeTeam(d.teams[0]);
-        setAwayTeam(d.teams[1]);
-      }
-    });
+    (async () => {
+      try {
+        const d = await fetchAPI<{ teams: string[] }>("/teams");
+        setTeams(d.teams);
+        if (d.teams.length >= 2) {
+          setHomeTeam(d.teams[0]);
+          setAwayTeam(d.teams[1]);
+        }
+      } catch {}
+    })();
   }, []);
 
   useEffect(() => {
     setLoading(true);
-    fetchAPI<{ standings: Standing[] }>("/standings_with_form", { season }).then((d) => {
-      setStandings(d.standings);
-      setLoading(false);
-    });
+    (async () => {
+      try {
+        const d = await fetchAPI<{ standings: Standing[] }>("/standings_with_form", { season });
+        setStandings(d.standings);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [season]);
 
   async function handlePredict() {
     if (!homeTeam || !awayTeam || homeTeam === awayTeam) return;
     setPredicting(true);
-    const [res, h2hRes, scoreRes] = await Promise.all([
-      fetchAPI<PredictResult>("/predict", { home_team: homeTeam, away_team: awayTeam }),
-      fetchAPI<H2HResponse>("/head2head", { team1: homeTeam, team2: awayTeam, limit: "5" }),
-      fetchAPI<ScorePredictResponse>("/predict_score", { home_team: homeTeam, away_team: awayTeam }),
-    ]);
-    setPrediction(res);
-    setH2h(h2hRes);
-    setScorePred(scoreRes);
-    setPredicting(false);
+    try {
+      const [res, h2hRes, scoreRes] = await Promise.all([
+        fetchAPI<PredictResult>("/predict", { home_team: homeTeam, away_team: awayTeam }),
+        fetchAPI<H2HResponse>("/head2head", { team1: homeTeam, team2: awayTeam, limit: "5" }),
+        fetchAPI<ScorePredictResponse>("/predict_score", { home_team: homeTeam, away_team: awayTeam }),
+      ]);
+      setPrediction(res);
+      setH2h(h2hRes);
+      setScorePred(scoreRes);
+    } catch {
+      // API error — button re-enables via finally
+    } finally {
+      setPredicting(false);
+    }
   }
 
   return (

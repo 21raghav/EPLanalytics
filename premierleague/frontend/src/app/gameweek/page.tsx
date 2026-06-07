@@ -20,32 +20,42 @@ export default function GameweekPage() {
 
   useEffect(() => {
     setLoading(true);
-    const params: Record<string, string> = { season };
-    if (round) params.gw_round = round;
-    fetchAPI<GameweekResponse>("/gameweek", params).then((d) => {
-      setData(d);
-      if (!round && d.current_round) setRound(d.current_round);
-      setLoading(false);
-    });
+    (async () => {
+      try {
+        const params: Record<string, string> = { season };
+        if (round) params.gw_round = round;
+        const d = await fetchAPI<GameweekResponse>("/gameweek", params);
+        setData(d);
+        if (!round && d.current_round) setRound(d.current_round);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [season, round]);
 
   async function loadPredictions() {
     if (!data || data.matches.length === 0) return;
     setLoadingPreds(true);
-    const preds: Record<string, ScorePredictResponse> = {};
-    for (const m of data.matches) {
-      try {
-        const res = await fetchAPI<ScorePredictResponse>("/predict_score", {
-          home_team: m.home_team,
-          away_team: m.away_team,
-        });
-        preds[`${m.home_team}-${m.away_team}`] = res;
-      } catch {
-        // skip if error
-      }
+    try {
+      const entries = await Promise.all(
+        data.matches.map(async (m) => {
+          try {
+            const res = await fetchAPI<ScorePredictResponse>("/predict_score", {
+              home_team: m.home_team,
+              away_team: m.away_team,
+            });
+            return [`${m.home_team}-${m.away_team}`, res] as const;
+          } catch {
+            return null;
+          }
+        })
+      );
+      const preds: Record<string, ScorePredictResponse> = {};
+      for (const e of entries) if (e) preds[e[0]] = e[1];
+      setPredictions(preds);
+    } finally {
+      setLoadingPreds(false);
     }
-    setPredictions(preds);
-    setLoadingPreds(false);
   }
 
   return (

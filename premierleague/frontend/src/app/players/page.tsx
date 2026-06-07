@@ -42,35 +42,47 @@ export default function PlayersPage() {
   const [allLoading, setAllLoading] = useState(false);
 
   useEffect(() => {
-    Promise.all([
-      fetchAPI<TopByPositionResponse>("/players/top_by_position", { limit: "8" }),
-      fetchAPI<{ teams: string[] }>("/teams"),
-    ]).then(([top, t]) => {
-      setTopData(top);
-      setTeams(t.teams);
-      if (t.teams.length > 0) setSelectedTeam(t.teams[0]);
-      setLoading(false);
-    });
+    (async () => {
+      try {
+        const [top, t] = await Promise.all([
+          fetchAPI<TopByPositionResponse>("/players/top_by_position", { limit: "8" }),
+          fetchAPI<{ teams: string[] }>("/teams"),
+        ]);
+        setTopData(top);
+        setTeams(t.teams);
+        if (t.teams.length > 0) setSelectedTeam(t.teams[0]);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
   useEffect(() => {
     if (!selectedTeam) return;
     setTeamLoading(true);
-    fetchAPI<TeamPlayerOverview>("/players/team_overview", { team: selectedTeam }).then((d) => {
-      setTeamData(d);
-      setTeamLoading(false);
-    });
+    (async () => {
+      try {
+        const d = await fetchAPI<TeamPlayerOverview>("/players/team_overview", { team: selectedTeam });
+        setTeamData(d);
+      } finally {
+        setTeamLoading(false);
+      }
+    })();
   }, [selectedTeam]);
 
   // Load all players for table
   useEffect(() => {
     setAllLoading(true);
-    const params: Record<string, string> = { sort_by: sortBy, limit: "100" };
-    if (posFilter) params.position = posFilter;
-    fetchAPI<{ players: Player[] }>("/players", params).then((d) => {
-      setAllPlayers(d.players);
-      setAllLoading(false);
-    });
+    (async () => {
+      try {
+        const params: Record<string, string> = { sort_by: sortBy, limit: "100" };
+        if (posFilter) params.position = posFilter;
+        const d = await fetchAPI<{ players: Player[] }>("/players", params);
+        setAllPlayers(d.players);
+      } finally {
+        setAllLoading(false);
+      }
+    })();
   }, [posFilter, sortBy]);
 
   if (loading) {

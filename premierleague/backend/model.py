@@ -27,11 +27,10 @@ def rolling_averages(group: pd.DataFrame) -> pd.DataFrame:
 
 
 def train_model(matches: pd.DataFrame):
-    mr = matches.groupby("team").apply(lambda x: rolling_averages(x))
-    mr = mr.reset_index(drop=False)
-    if "level_1" in mr.columns:
-        mr = mr.drop(columns="level_1")
-    mr.index = range(mr.shape[0])
+    groups = []
+    for _team, group in matches.groupby("team"):
+        groups.append(rolling_averages(group))
+    mr = pd.concat(groups, ignore_index=True)
 
     state.matches_rolling = mr
     state.all_teams = sorted(mr["team"].dropna().unique().tolist())

@@ -1,8 +1,9 @@
 import os
 import threading
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -16,9 +17,6 @@ from .refresh import refresh_data, auto_refresh_loop
 from .scraper import load_player_data, load_upcoming_fixtures
 from .routes import all_routers
 
-# ---------------------------------------------------------------------------
-# Rate limiter (shared across the app, attached via state)
-# ---------------------------------------------------------------------------
 limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
 state.limiter = limiter
 
@@ -26,9 +24,31 @@ _ENV = os.getenv("APP_ENV", "development")
 _ALLOWED_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")]
 _ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")]
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if not DATA_PATH.exists():
+        print("[startup] No data CSV found — scraping from GitHub...")
+        refresh_data()
+    else:
+        matches = load_and_prepare_data()
+        train_model(matches)
+        load_player_data()
+        load_upcoming_fixtures()
+        with state.refresh_lock:
+            state.refresh_state["last_refresh"] = datetime.now(timezone.utc).isoformat()
+            state.refresh_state["last_match_count"] = len(matches)
+            state.refresh_state["last_player_count"] = len(state.players_df) if state.players_df is not None else 0
+
+    t = threading.Thread(target=auto_refresh_loop, daemon=True)
+    t.start()
+    print(f"[startup] Auto-refresh scheduled every {REFRESH_INTERVAL // 3600}h")
+    yield
+
+
 app = FastAPI(
     title="Premier League Predictions API",
-    # Disable interactive docs in production
+    lifespan=lifespan,
     docs_url=None if _ENV == "production" else "/docs",
     redoc_url=None if _ENV == "production" else "/redoc",
     openapi_url=None if _ENV == "production" else "/openapi.json",
@@ -51,23 +71,3 @@ app.add_middleware(
 
 for router in all_routers:
     app.include_router(router)
-
-
-@app.on_event("startup")
-def startup():
-    if not DATA_PATH.exists():
-        print("[startup] No data CSV found — scraping from GitHub...")
-        refresh_data()
-    else:
-        matches = load_and_prepare_data()
-        train_model(matches)
-        load_player_data()
-        load_upcoming_fixtures()
-        with state.refresh_lock:
-            state.refresh_state["last_refresh"] = datetime.now(timezone.utc).isoformat()
-            state.refresh_state["last_match_count"] = len(matches)
-            state.refresh_state["last_player_count"] = len(state.players_df) if state.players_df is not None else 0
-
-    t = threading.Thread(target=auto_refresh_loop, daemon=True)
-    t.start()
-    print(f"[startup] Auto-refresh scheduled every {REFRESH_INTERVAL // 3600}h")

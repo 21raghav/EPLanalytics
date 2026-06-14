@@ -72,16 +72,23 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold mb-2">Premier League Dashboard</h1>
-        <p className="text-[var(--text-secondary)]">
-          Live standings, stats, and ML-powered match predictions
+      <div className="pl-card pitch-stripes overflow-hidden relative p-6 sm:p-8">
+        <div className="pl-gradient absolute -top-20 -right-20 w-64 h-64 rounded-full blur-3xl opacity-20" />
+        <p className="section-label mb-2">Premier League · 2019–2026</p>
+        <h1 className="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight">
+          Match<span className="text-[var(--accent)]">day</span> Analytics
+        </h1>
+        <p className="text-[var(--text-secondary)] max-w-xl">
+          Live standingsteam &amp; player stats, and ML-powered match predictions
         </p>
       </div>
 
       {/* Match Predictor */}
-      <div className="bg-[var(--bg-card)] rounded-xl p-6 border border-[var(--border)]">
-        <h2 className="text-xl font-semibold mb-4">Match Predictor</h2>
+      <div className="pl-card p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="pl-gradient w-1 h-5 rounded-full" />
+          <h2 className="text-xl font-bold">Match Predictor</h2>
+        </div>
         <div className="flex flex-wrap items-end gap-4">
           <div>
             <label className="block text-sm text-[var(--text-secondary)] mb-1">Home Team</label>
@@ -111,7 +118,7 @@ export default function Dashboard() {
           <button
             onClick={handlePredict}
             disabled={predicting || homeTeam === awayTeam}
-            className="bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors"
+            className="pl-gradient hover:opacity-90 disabled:opacity-40 text-white px-6 py-2 rounded-lg text-sm font-bold uppercase tracking-wide transition-opacity"
           >
             {predicting ? "Predicting..." : "Predict"}
           </button>
@@ -216,9 +223,12 @@ export default function Dashboard() {
       </div>
 
       {/* Standings Table */}
-      <div className="bg-[var(--bg-card)] rounded-xl p-6 border border-[var(--border)]">
+      <div className="pl-card p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold">Standings</h2>
+          <div className="flex items-center gap-2">
+            <span className="pl-gradient w-1 h-5 rounded-full" />
+            <h2 className="text-xl font-bold">Standings</h2>
+          </div>
           <select
             value={season}
             onChange={(e) => setSeason(e.target.value)}
@@ -240,54 +250,75 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm tabular">
               <thead>
-                <tr className="border-b border-[var(--border)] text-[var(--text-secondary)]">
-                  <th className="text-left py-2 px-2">#</th>
-                  <th className="text-left py-2 px-2">Team</th>
-                  <th className="text-left py-2 px-2">Form</th>
-                  <th className="text-center py-2 px-2">P</th>
-                  <th className="text-center py-2 px-2">W</th>
-                  <th className="text-center py-2 px-2">D</th>
-                  <th className="text-center py-2 px-2">L</th>
-                  <th className="text-center py-2 px-2">GF</th>
-                  <th className="text-center py-2 px-2">GA</th>
-                  <th className="text-center py-2 px-2">GD</th>
-                  <th className="text-center py-2 px-2">xG</th>
-                  <th className="text-center py-2 px-2 font-bold">Pts</th>
+                <tr className="section-label border-b border-[var(--border)] [&>th]:py-2.5 [&>th]:px-2 [&>th]:font-bold">
+                  <th className="text-center w-10">#</th>
+                  <th className="text-left">Team</th>
+                  <th className="text-left">Form</th>
+                  <th className="text-center">P</th>
+                  <th className="text-center">W</th>
+                  <th className="text-center">D</th>
+                  <th className="text-center">L</th>
+                  <th className="text-center">GF</th>
+                  <th className="text-center">GA</th>
+                  <th className="text-center">GD</th>
+                  <th className="text-center">xG</th>
+                  <th className="text-center text-white">Pts</th>
                 </tr>
               </thead>
               <tbody>
-                {standings.map((team) => (
-                  <tr
-                    key={team.team}
-                    className="border-b border-[var(--border)]/50 hover:bg-[var(--bg-primary)]/50 transition-colors"
-                  >
-                    <td className="py-2 px-2 text-[var(--text-secondary)]">{team.position}</td>
-                    <td className="py-2 px-2 font-medium">
-                      <Link
-                        href={`/teams/${encodeURIComponent(team.team)}`}
-                        className="hover:text-[var(--accent)] transition-colors"
-                      >
-                        {team.team}
-                      </Link>
-                    </td>
-                    <td className="py-2 px-2">
-                      {team.form && <FormStreak form={team.form} />}
-                    </td>
-                    <td className="text-center py-2 px-2">{team.played}</td>
-                    <td className="text-center py-2 px-2 text-[var(--green)]">{team.wins}</td>
-                    <td className="text-center py-2 px-2 text-[var(--yellow)]">{team.draws}</td>
-                    <td className="text-center py-2 px-2 text-[var(--red)]">{team.losses}</td>
-                    <td className="text-center py-2 px-2">{team.gf}</td>
-                    <td className="text-center py-2 px-2">{team.ga}</td>
-                    <td className="text-center py-2 px-2">{team.gd > 0 ? `+${team.gd}` : team.gd}</td>
-                    <td className="text-center py-2 px-2 text-[var(--text-secondary)]">{team.xg}</td>
-                    <td className="text-center py-2 px-2 font-bold text-[var(--accent)]">{team.points}</td>
-                  </tr>
-                ))}
+                {standings.map((team) => {
+                  // UCL (1-4) / Europa (5) / relegation (last 3)
+                  const pos = team.position;
+                  const total = standings.length;
+                  const bar =
+                    pos <= 4 ? "bg-[var(--cyan)]"
+                    : pos === 5 ? "bg-[var(--purple)]"
+                    : pos > total - 3 ? "bg-[var(--red)]"
+                    : "bg-transparent";
+                  return (
+                    <tr
+                      key={team.team}
+                      className="border-b border-[var(--border)]/40 hover:bg-[var(--bg-elevated)]/60 transition-colors group"
+                    >
+                      <td className="py-2 px-2 relative">
+                        <span className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-full ${bar}`} />
+                        <span className="block text-center font-semibold text-[var(--text-secondary)]">{pos}</span>
+                      </td>
+                      <td className="py-2 px-2 font-semibold">
+                        <Link
+                          href={`/teams/${encodeURIComponent(team.team)}`}
+                          className="flex items-center gap-2.5 group-hover:text-[var(--accent)] transition-colors"
+                        >
+                          <span className="grid place-items-center w-6 h-6 rounded-md bg-[var(--bg-elevated)] border border-[var(--border)] text-[10px] font-display font-bold text-[var(--text-secondary)]">
+                            {team.team.slice(0, 3).toUpperCase()}
+                          </span>
+                          {team.team}
+                        </Link>
+                      </td>
+                      <td className="py-2 px-2">
+                        {team.form && <FormStreak form={team.form} />}
+                      </td>
+                      <td className="text-center py-2 px-2 text-[var(--text-secondary)]">{team.played}</td>
+                      <td className="text-center py-2 px-2 text-[var(--green)]">{team.wins}</td>
+                      <td className="text-center py-2 px-2 text-[var(--yellow)]">{team.draws}</td>
+                      <td className="text-center py-2 px-2 text-[var(--red)]">{team.losses}</td>
+                      <td className="text-center py-2 px-2">{team.gf}</td>
+                      <td className="text-center py-2 px-2">{team.ga}</td>
+                      <td className="text-center py-2 px-2">{team.gd > 0 ? `+${team.gd}` : team.gd}</td>
+                      <td className="text-center py-2 px-2 text-[var(--text-secondary)]">{team.xg}</td>
+                      <td className="text-center py-2 px-2 font-display font-bold text-base text-white">{team.points}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
+            <div className="flex flex-wrap gap-4 mt-4 text-[11px] text-[var(--text-secondary)]">
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[var(--cyan)]" /> Champions League</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[var(--purple)]" /> Europa League</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[var(--red)]" /> Relegation</span>
+            </div>
           </div>
         )}
       </div>

@@ -61,32 +61,43 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="border-b border-[var(--border)] bg-[var(--bg-secondary)]">
-      <div className="max-w-7xl mx-auto px-4 flex items-center h-16 gap-8">
-        <Link href="/" className="text-xl font-bold text-[var(--accent)]">
-          ⚽ PL Analytics
+    <nav className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-secondary)]/90 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 flex items-center h-16 gap-6">
+        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <span className="pl-gradient grid place-items-center w-9 h-9 rounded-xl text-white font-display font-extrabold text-lg shadow-lg shadow-[var(--accent)]/30">
+            PL
+          </span>
+          <span className="font-display font-bold text-lg leading-none hidden sm:block">
+            Analytics
+          </span>
         </Link>
-        <div className="flex gap-1">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                (link.href === "/" ? pathname === "/" : pathname.startsWith(link.href))
-                  ? "bg-[var(--accent)] text-white"
-                  : "text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-primary)]"
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div className="flex gap-1 overflow-x-auto">
+          {links.map((link) => {
+            const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`relative px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
+                  active
+                    ? "text-white"
+                    : "text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-elevated)]"
+                }`}
+              >
+                {link.label}
+                {active && (
+                  <span className="pl-gradient absolute left-3 right-3 -bottom-[1px] h-[3px] rounded-full" />
+                )}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Live Status Indicator */}
-        <div className="ml-auto relative">
+        <div className="ml-auto relative shrink-0">
           <button
             onClick={() => setShowPanel(!showPanel)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-[var(--bg-primary)] transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 pl-chip text-xs font-medium hover:border-[var(--accent)] transition-colors"
           >
             <span
               className={`w-2 h-2 rounded-full ${

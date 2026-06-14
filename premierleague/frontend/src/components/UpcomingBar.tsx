@@ -62,19 +62,25 @@ export default function UpcomingBar() {
   const doubled = [...fixtures, ...fixtures];
 
   return (
-    <div className="border-b border-[var(--border)] bg-[var(--bg-secondary)] overflow-hidden">
+    <div className="border-b border-[var(--border)] bg-[var(--bg-secondary)] overflow-hidden flex items-stretch">
+      <div className="pl-gradient flex items-center gap-1.5 px-4 shrink-0 z-10">
+        <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+        <span className="text-[11px] font-display font-bold uppercase tracking-widest text-white">
+          Upcoming
+        </span>
+      </div>
       <div
         ref={scrollRef}
-        className="flex items-center gap-0 overflow-x-hidden whitespace-nowrap"
+        className="flex items-center gap-0 overflow-x-hidden whitespace-nowrap flex-1"
         style={{ scrollbarWidth: "none" }}
       >
         {doubled.map((f, i) => (
           <div
             key={i}
-            className="flex items-center gap-3 px-5 py-2 border-r border-[var(--border)] shrink-0 hover:bg-[var(--bg-primary)] transition-colors group"
+            className="flex items-center gap-2.5 px-5 py-2 border-r border-[var(--border)] shrink-0 hover:bg-[var(--bg-elevated)] transition-colors group"
           >
             {f.event !== null && (
-              <span className="text-[10px] font-semibold text-[var(--accent)] uppercase tracking-wide">
+              <span className="text-[10px] font-bold text-[var(--cyan)] uppercase tracking-wide tabular">
                 GW{f.event}
               </span>
             )}
@@ -84,14 +90,14 @@ export default function UpcomingBar() {
             >
               {f.home_team}
             </Link>
-            <span className="text-[11px] text-[var(--text-secondary)] font-medium">vs</span>
+            <span className="text-[11px] text-[var(--text-secondary)] font-medium">v</span>
             <Link
               href={`/teams/${encodeURIComponent(f.away_team)}`}
               className="text-sm font-semibold group-hover:text-[var(--accent)] transition-colors"
             >
               {f.away_team}
             </Link>
-            <span className="text-[11px] text-[var(--text-secondary)]">
+            <span className="text-[11px] text-[var(--text-secondary)] pl-chip px-2 py-0.5">
               {formatDate(f.date, f.time)}
             </span>
           </div>

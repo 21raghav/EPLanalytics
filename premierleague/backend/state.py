@@ -10,8 +10,6 @@ model: Optional[RandomForestClassifier] = None
 matches_rolling: Optional[pd.DataFrame] = None
 all_teams: list[str] = []
 
-limiter = None
-
 refresh_lock = threading.Lock()
 refresh_state = {
     "last_refresh": None,

@@ -146,7 +146,7 @@ export default function TeamDetailPage() {
           <p className="text-xs text-[var(--text-secondary)] mb-3">
             Solid = actual goals, dashed = expected (xG/xGC)
           </p>
-          <XGTrendChart data={xgTrend.trend} team={teamName} />
+          <XGTrendChart data={xgTrend.trend} />
         </div>
       )}
 

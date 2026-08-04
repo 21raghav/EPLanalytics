@@ -17,7 +17,6 @@ from .refresh import refresh_data, auto_refresh_loop
 from .routes import all_routers
 
 limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
-state.limiter = limiter
 
 _ENV = os.getenv("APP_ENV", "development")
 _ALLOWED_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")]

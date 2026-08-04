@@ -130,4 +130,4 @@ function startRefreshJob() {
   console.log('[refresh] Job scheduled every 2 hours');
 }
 
-module.exports = { startRefreshJob, runFullRefresh };
+module.exports = { startRefreshJob };

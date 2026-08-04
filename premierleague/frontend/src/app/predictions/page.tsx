@@ -9,13 +9,18 @@ export default function PredictionsPage() {
   const [data, setData] = useState<PredictionResponse | null>(null);
   const [season, setSeason] = useState("2025-26");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
+    setData(null);
+    setError(null);
     (async () => {
       try {
         const d = await fetchAPI<PredictionResponse>("/predictions", { season });
         setData(d);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unable to load predictions");
       } finally {
         setLoading(false);
       }
@@ -44,6 +49,14 @@ export default function PredictionsPage() {
 
       {loading ? (
         <div className="text-center py-12 text-[var(--text-secondary)]">Loading predictions...</div>
+      ) : error ? (
+        <div className="bg-[var(--red)]/10 border border-[var(--red)]/30 rounded-xl p-6 text-center">
+          <h2 className="text-lg font-semibold text-[var(--red)]">Predictions unavailable</h2>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            The prediction service could not be reached. Make sure the FastAPI and Node services are running, then try again.
+          </p>
+          <p className="mt-2 text-xs text-[var(--text-secondary)]/70">{error}</p>
+        </div>
       ) : data ? (
         <>
           {season <= "2023-24" && (

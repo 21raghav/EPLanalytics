@@ -1,5 +1,4 @@
 import threading
-from datetime import datetime, timezone
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -16,7 +15,7 @@ _trigger_lock = threading.Lock()
 
 
 @router.get("/api/health")
-def health(request: Request):
+def health():
     return {
         "status": "ok",
         "model_loaded": state.model is not None,
@@ -26,7 +25,7 @@ def health(request: Request):
 
 
 @router.get("/api/refresh/status")
-def refresh_status(request: Request):
+def refresh_status():
     with state.refresh_lock:
         return {**state.refresh_state}
 

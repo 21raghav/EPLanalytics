@@ -26,7 +26,11 @@ app.use('/api', healthRouter);
 
 async function start() {
   await connectDB();
-  startRefreshJob();
+  if (process.env.SKIP_STARTUP_REFRESH === 'true') {
+    console.log('[server] Startup refresh skipped (SKIP_STARTUP_REFRESH=true)');
+  } else {
+    startRefreshJob();
+  }
   app.listen(PORT, () => console.log(`[server] Running on port ${PORT}`));
 }
 

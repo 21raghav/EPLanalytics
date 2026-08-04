@@ -18,13 +18,6 @@ async function getCurrentSeasonId() {
   return seasons[0]?.id;
 }
 
-async function getStandings(seasonId) {
-  const res = await client.get(
-    `/api/v1/unique-tournament/${EPL_TOURNAMENT_ID}/season/${seasonId}/standings/total`
-  );
-  return res.data.standings?.[0]?.rows || [];
-}
-
 async function getScheduledEventsByDate(date) {
   // date: YYYY-MM-DD
   const res = await client.get(`/api/v1/sport/football/scheduled-events/${date}`);
@@ -82,4 +75,4 @@ function transformEventToMatches(event) {
   ];
 }
 
-module.exports = { getCurrentSeasonId, getStandings, getScheduledEventsByDate, getUpcomingEvents, transformEventToMatches };
+module.exports = { getCurrentSeasonId, getScheduledEventsByDate, getUpcomingEvents, transformEventToMatches };

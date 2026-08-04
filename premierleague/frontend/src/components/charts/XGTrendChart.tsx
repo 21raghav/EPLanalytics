@@ -14,10 +14,9 @@ import type { XGTrendPoint } from "@/lib/api";
 
 interface Props {
   data: XGTrendPoint[];
-  team: string;
 }
 
-export default function XGTrendChart({ data, team }: Props) {
+export default function XGTrendChart({ data }: Props) {
   const chartData = data.map((d, i) => ({
     match: i + 1,
     round: d.round,

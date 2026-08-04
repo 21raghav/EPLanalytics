@@ -1,9 +1,7 @@
-import numpy as np
 import pandas as pd
 from fastapi import APIRouter
 from scipy.stats import poisson
 from sklearn.metrics import precision_score
-from typing import Optional
 
 from .. import state
 from ..config import PREDICTORS, ROLLING_NEW

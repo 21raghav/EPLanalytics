@@ -8,7 +8,7 @@ A full-stack Premier League analytics platform with ML-powered match predictions
 
 ## What it does
 
-- **Standings** — season-by-season table with points, GD, xG, and a form streak indicator for each team.
+- **Standings** — season-by-season table with points, GD, xG, and a form streak indicator for each team
 - **Match Predictor** — select any two teams and get win/draw/loss probabilities from a Random Forest model trained on 7 seasons of data
 - **Score Predictor** — Poisson model generates expected goals and the top most-likely scorelines
 - **Head-to-Head** — historical record between any two teams over the last 5 meetings
